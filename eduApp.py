@@ -1,9 +1,9 @@
 import tkinter
-from tkinter import Grid, Text, ttk, scrolledtext
-from typing import Literal
-from contextlib import suppress
+from tkinter import Grid, Text, ttk
+#from typing import Literal
 from tkinter.messagebox import showinfo
-from saveSys import *
+import saveSys
+#import reviewSys
 
 """
 Made by Trent Struve
@@ -97,7 +97,7 @@ class testEntry:
         }
         self.body = {
             "label": tkinter.Label(self.frame, height=2, text="Enter your card body:"),
-            "entry": Text(self.frame, height=4, wrap='word', width=25, undo=True),
+            "entry": Text(self.frame, height=5, wrap='word', width=25, undo=True),
             "contents": str,
         }
         self.answer = {
@@ -111,7 +111,7 @@ class testEntry:
             "answer": self.answer,
         }
         
-        self.frame.grid(column=1, columnspan=2, row=0, rowspan=3)
+        self.frame.grid(column=1, columnspan=2, row=0, rowspan=3, padx=5)
         
         self.sections["name"]["label"].grid(column = 0, row = 0)
         self.sections["name"]["entry"].grid(column = 0, row = 1)
@@ -121,9 +121,6 @@ class testEntry:
         
         self.sections["answer"]["label"].grid(column = 0, row = 4)
         self.sections["answer"]["entry"].grid(column = 0, row = 5)
-        
-        
-
         
         tkinter.Button.configure(original, text="ACCEPT", command=lambda: self.testEntryEnd(original))
 
@@ -139,39 +136,33 @@ class testEntry:
             self.frame.destroy()
             
             tkinter.Button.configure(original, state='disabled', text="ACCEPTED")
-            saveCard(nameContents, bodyContents, answerContents)
+            saveSys.saveCard(nameContents, bodyContents, answerContents)
             #showinfo("NEW CARD", )
             tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original))
 
-
-
-
-#   experimental segment, I want to see the boundaries of each cell.
-#   doesn't work.
-def debugGrid():
-    for row in range(12):
-        for col in range(7):
-            frame = ttk.Frame(root, border=2, relief='ridge')
-            frame.grid(column=col, row=row)
-    
-    
  
 sideFrame = ttk.Frame(root, border=3, relief='ridge')
 sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
 
 testEntries = []
 BUTTON_MAP ={
-            0: ["Create New Card", lambda: testEntries.append(testEntry(testEntryButton))],
-            1: ["Debug Print Children", lambda: list(map(print, tkinter.Tk.winfo_children(root)))],
-            2: ["Debug Grid", lambda: debugGrid],
-            3: ["Delete all Cards", lambda: clearCards()],
+            0: ["Create New Card", lambda: testEntries.append(testEntry(testEntryButton).answer)],
+            1: ["Card Mangement", lambda: menuButtons.clear() and menuButtons.append(None)],  #reviewSys.reviewCards(root)
+            2: ["null", lambda: NotImplemented],
+            3: ["Delete All Cards", lambda: saveSys.clearCards()],
             4: ["QUIT", lambda: root.quit()]
             }
-
+BUTTON_MAP_REVIEWSYS={
+            0: ["Reveal Answer", lambda: NotImplemented],
+            1: BUTTON_MAP[1], #card management
+            2: ["Previous card", lambda: NotImplemented],
+            3: ["Next Card", lambda: NotImplemented],
+            4: BUTTON_MAP[4] #quit
+            }
 
  #creates the side menu and returns the keepNums's corresponding buttons
-mainMenuButtons = menu(BUTTON_MAP, sideFrame, [0])
-testEntryButton = mainMenuButtons[0]
-
+menuButtons = menu(BUTTON_MAP, sideFrame, [0])
+#menuButtons = menu(BUTTON_MAP_REVIEWSYS, sideFrame, [0])
+testEntryButton = menuButtons[0]
             
 root.mainloop()

@@ -2,8 +2,13 @@ import orjson
 import json
 import os
 
+"""
+module handles card save manipulation, including saving.
+"""
+
 global cards
 cards = json.load(open("cards.json", "r+"))
+
 
 def saveCard(name: str, contents: str, answer: str):
     cards["cards"].append({"id": str(len(cards["cards"])), "name": name, "contents": contents, "answer": answer})
