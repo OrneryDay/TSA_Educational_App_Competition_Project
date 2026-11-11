@@ -1,6 +1,6 @@
 from tkinter.ttk import Frame, Label
 import tkinter
-from eduApp import menu, BUTTON_MAP
+#from eduApp import menu, BUTTON_MAP
 def reviewCards(root):
     #start fresh
     for x in root.winfo_children():
@@ -17,4 +17,4 @@ def reviewCards(root):
         row=1,
         rowspan=3
         )
-    tkinter.Button(root, anchor='nw', command= lambda: menu(BUTTON_MAP, root, [0]), text="return to menu")
+    #tkinter.Button(root, anchor='nw', command= lambda: menu(BUTTON_MAP, root, [0]), text="return to menu")

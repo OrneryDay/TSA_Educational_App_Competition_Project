@@ -1,7 +1,5 @@
 import tkinter
 from tkinter import Grid, Text, ttk
-#from typing import Literal
-from tkinter.messagebox import showinfo
 import saveSys
 #import reviewSys
 
@@ -9,7 +7,7 @@ import saveSys
 Made by Trent Struve
 For the 2026-27 TSA software development competition
 Wish me luck!
-V0.5
+V0.5.1
 inspired by Anki
 """
 
@@ -58,9 +56,6 @@ def menu(buttonMap: dict, parent, keepNums: list[int]):
             widget.grid(padx=2, pady=5) # pyright: ignore[reportCallIssue]
         #return parent.winfo_children()
     return returnArray
-        
-
-    
 
 def initRoot():
     root = tkinter.Tk()
@@ -76,19 +71,17 @@ def initRoot():
     
     return root
 
-root = initRoot()
-
 class testEntry:
     """Handles the test entry stuff. Saves the contents AFTER deletion, I might want to change that later.
     Access these contents directly from the instance's 'contents' attribute."""
 
-    frame = tkinter.Frame(root)
+    frame = None
     name = {}
     body = {}
     answer = {}
     sections = {}
 
-    def __init__(self, original):
+    def __init__(self, original, root):
         self.frame = tkinter.Frame(root)
         self.name = {
             "label": tkinter.Label(self.frame, text="Enter your card name:"),
@@ -141,28 +134,3 @@ class testEntry:
             tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original))
 
  
-sideFrame = ttk.Frame(root, border=3, relief='ridge')
-sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
-
-testEntries = []
-BUTTON_MAP ={
-            0: ["Create New Card", lambda: testEntries.append(testEntry(testEntryButton).answer)],
-            1: ["Card Mangement", lambda: menuButtons.clear() and menuButtons.append(None)],  #reviewSys.reviewCards(root)
-            2: ["null", lambda: NotImplemented],
-            3: ["Delete All Cards", lambda: saveSys.clearCards()],
-            4: ["QUIT", lambda: root.quit()]
-            }
-BUTTON_MAP_REVIEWSYS={
-            0: ["Reveal Answer", lambda: NotImplemented],
-            1: BUTTON_MAP[1], #card management
-            2: ["Previous card", lambda: NotImplemented],
-            3: ["Next Card", lambda: NotImplemented],
-            4: BUTTON_MAP[4] #quit
-            }
-
- #creates the side menu and returns the keepNums's corresponding buttons
-menuButtons = menu(BUTTON_MAP, sideFrame, [0])
-#menuButtons = menu(BUTTON_MAP_REVIEWSYS, sideFrame, [0])
-testEntryButton = menuButtons[0]
-            
-root.mainloop()
