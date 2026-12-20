@@ -1,4 +1,3 @@
-import orjson
 import json
 import os
 
@@ -14,12 +13,18 @@ def saveCard(name: str, contents: str, answer: str):
     cards["cards"].append({"id": str(len(cards["cards"])), "name": name, "contents": contents, "answer": answer})
     os.truncate("cards.json", 0)
     json.dump(cards, open("cards.json", "w"), separators=(",", ":"), indent=4)
-    
+
+def loadCard(id: int):
+    try:
+        return cards["cards"][id]
+    except IndexError:
+        print("[ERROR]: attempting to load non-existent card")
+        return cards
 def deleteCard(cardID: int):
     try:
         cards["cards"].pop(cardID)
     except IndexError:
-        print("ERR: attempting to delete non-existent card")
+        print("[ERROR]: attempting to delete non-existent card")
     os.truncate("cards.json", 0)
     json.dump(cards, open("cards.json", "w"), separators=(",", ":"), indent=4)
 

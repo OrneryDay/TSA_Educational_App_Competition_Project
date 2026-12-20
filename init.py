@@ -1,34 +1,97 @@
-import mainMenu
 import tkinter
 from tkinter import Grid, Text, ttk
-import saveSys
+import mainLib, mainMenu, saveSysLib, reviewSysLib
+import typing
+
+"""
+Made by Trent Struve
+For the 2026-27 TSA software development competition
+Wish me luck!
+V0.5.1
+Inspired by Anki
+Generative AI was used solely in an advisal capacity
+
+work on your card loading system
+"""
+
+VERSION_INFO = {
+    "VERSION":"0.5.1",
+    "VERSION_STAGE":"pre-alpha"
+}
+
+
+WIDTH = 750
+LENGTH = 520
+WINDOW_SIZE = {
+    "WIDTH":WIDTH,
+    "LENGTH":LENGTH,
+    "MINWIDTH":750,
+    "MINLENGTH":520,
+    "MAXWIDTH":int(WIDTH*1.5),
+    "MAXLENGTH":int(LENGTH*1.5)
+}
+
+root = mainLib.initRoot(VERSION_INFO, WINDOW_SIZE)
+#sideFrame = ttk.Frame(root, border=3, relief='ridge')
+#sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
 
 
 
+def listChildren(root):
+    returnList = []
+    for x in root.winfo_children():
+        returnList.append(x)
+        returnList.append(listChildren(x))
+    return returnList
 
-root = mainMenu.initRoot()
-sideFrame = ttk.Frame(root, border=3, relief='ridge')
-sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
-
-testEntries = []
+from mainMenu import testEntry
 BUTTON_MAP ={
-            0: ["Create New Card", lambda: testEntries.append(mainMenu.testEntry(testEntryButton, root).answer)],
-            1: ["Card Mangement", lambda: menuButtons.clear() and menuButtons.append(None)],  #reviewSys.reviewCards(root)
-            2: ["null", lambda: NotImplemented],
-            3: ["Delete All Cards", lambda: saveSys.clearCards()],
-            4: ["QUIT", lambda: root.quit()]
+            1: ["Create New Card", lambda: testEntry(mainMenuButtons["Create New Card"], root, BUTTON_MAP, BUTTON_MAP_REVIEWSYS)],
+            2: ["Card Mangement", lambda: reviewSystem.reviewCards(mainMenuButtons, reviewMenuButtons)],  #reviewSys.reviewCards(root)
+            3: ["listChildren", lambda: print(listChildren(root))],
+            4: ["Delete All Cards", lambda: saveSysLib.clearCards()],
+            5: ["QUIT", lambda: root.quit()]
             }
-BUTTON_MAP_REVIEWSYS={
-            0: ["Reveal Answer", lambda: NotImplemented],
-            1: BUTTON_MAP[1], #card management
-            2: ["Previous card", lambda: NotImplemented],
-            3: ["Next Card", lambda: NotImplemented],
-            4: BUTTON_MAP[4] #quit
+BUTTON_MAP_REVIEWSYS ={
+            1: ["Reveal Answer", lambda: reviewSystem.swapCardContents()],
+            2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, reviewMenuButtons)], #card management
+            3: ["Previous Card", lambda: NotImplemented],
+            4: ["Next Card", lambda: NotImplemented],
+            5: BUTTON_MAP[4] #quit
             }
 
- #creates the side menu and returns the keepNums's corresponding buttons
-menuButtons = mainMenu.menu(BUTTON_MAP, sideFrame, [0])
-#menuButtons = menu(BUTTON_MAP_REVIEWSYS, sideFrame, [0])
-testEntryButton = menuButtons[0]
-            
+@typing.no_type_check  #A "class decorator", just affects the function below and ignores unbound variable errors
+def createMenus(buttonMap: dict):
+    returnDict = dict()
+    mainFrame = ttk.Frame(root, border=3, relief='ridge')
+    
+    for x in root.winfo_children():
+        x.grid_forget()
+    
+    ##deleteAllBut(root, parent)
+    #these arrays must all be the same length.
+    for index in range(len(buttonMap)):#for [every option]
+        index += 1
+        #creates a column of buttons along the left hand side
+        button = ttk.Button  (mainFrame,
+                    text=buttonMap[index][0], #0 for the name
+                    padding=25,
+                    command=lambda entry=index: buttonMap[entry][1]() #1 for the command and arguments
+        )
+        returnDict[str(buttonMap[index][0])] = button #return dictionary's new entry = newly created button
+        button.grid(column=0, row=index, sticky='ew')
+    for widget in mainFrame.winfo_children():
+        widget.grid(padx=2, pady=5)
+    #return parent.winfo_children()
+    mainFrame.grid_forget()
+    returnDict['frame'] = mainFrame
+    return returnDict
+    
+mainMenuButtons = createMenus(BUTTON_MAP)
+reviewMenuButtons = createMenus(BUTTON_MAP_REVIEWSYS)
+#reviewMenuButtons["frame"].grid()
+
+reviewSystem = reviewSysLib.reviewSys(root, reviewMenuButtons)
+
+mainMenuButtons['frame'].grid()
 root.mainloop()

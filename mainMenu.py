@@ -1,87 +1,32 @@
+from tkinter import Text, ttk
 import tkinter
-from tkinter import Grid, Text, ttk
-import saveSys
-#import reviewSys
-
-"""
-Made by Trent Struve
-For the 2026-27 TSA software development competition
-Wish me luck!
-V0.5.1
-inspired by Anki
-"""
 
 
-#constants for the window size specifications
-VERSION="0.4"
-VERSION_STAGE="pre-alpha"
-WIDTH=750
-LENGTH=520
-MINWIDTH=750
-MINLENGTH=520
-MAXWIDTH=int(WIDTH*1.5)
-MAXLENGTH=int(LENGTH*1.5)
-
-
-
-def menu(buttonMap: dict, parent, keepNums: list[int]):
-    """
-        puts to the grid all of the buttons in the buttonMap dictionary.
-        
-        buttonMap entries MUST be ordered by number, starting from 0.
-        Position of entries within the dictionary is irrelevant, eg. [1, 5, 4, 2, 3, 0] works just fine.
-        
-        Args:
-            buttonMap: a dictionary of buttons to be displayed.
-            parent: the parent widget where the buttons will be placed.
-            keepNums: the IDs of the buttons that should be returned in the returnArray.
-
-        Returns:
-            returnArray: a list of the buttons kept according to keepNums.
-    """
+def menu(mainMenuButtons, reviewMenuButtons):
+    mainMenuButtons['frame'].grid()
+    reviewMenuButtons['frame'].grid_forget()
     
-    #these arrays must all be the same length.
-    returnArray = []
-    for x in range(len(buttonMap)):#for [every option]
-        #creates a column of buttons along the left hand side
-        button = ttk.Button  (parent,
-                    text=buttonMap[x][0], #0 for the name
-                    padding=25,
-                    command=lambda x=x: buttonMap[x][1]() #1 for the command and arguments
-                    )
-        if x in keepNums:
-            returnArray.append(button)
-        button.grid(column=0, row=x, sticky='ew')
-        for widget in parent.winfo_children():
-            widget.grid(padx=2, pady=5) # pyright: ignore[reportCallIssue]
-        #return parent.winfo_children()
-    return returnArray
-
-def initRoot():
-    root = tkinter.Tk()
-    root.title(f"Educational Software v{VERSION} ({VERSION_STAGE})")
-    root.geometry(f"{WIDTH}x{LENGTH}+0+0")
-    root.minsize(MINWIDTH, MINLENGTH)
-    root.maxsize(MAXWIDTH, MAXLENGTH)
-    
-    mainGroup = "group1"
-    # num-1 because typical index rules; 0 = 1
-    root.columnconfigure(8-1,pad=15, uniform=mainGroup, weight=1, minsize=250)
-    root.rowconfigure(16-1, pad=5, uniform=mainGroup, weight=2, minsize=20)
-    
-    return root
 
 class testEntry:
     """Handles the test entry stuff. Saves the contents AFTER deletion, I might want to change that later.
     Access these contents directly from the instance's 'contents' attribute."""
 
+    root = None
     frame = None
     name = {}
     body = {}
     answer = {}
     sections = {}
 
-    def __init__(self, original, root):
+    def __init__(self, original, root, BUTTON_MAP, BUTTON_MAP_REVIEWSYS):
+        """
+        original:
+            Accept button (main menu, first button)
+        root:
+            tkinter.root()
+        """
+        
+        self.root = root
         self.frame = tkinter.Frame(root)
         self.name = {
             "label": tkinter.Label(self.frame, text="Enter your card name:"),
@@ -115,22 +60,23 @@ class testEntry:
         self.sections["answer"]["label"].grid(column = 0, row = 4)
         self.sections["answer"]["entry"].grid(column = 0, row = 5)
         
-        tkinter.Button.configure(original, text="ACCEPT", command=lambda: self.testEntryEnd(original))
+        ttk.Button.configure(original, text="ACCEPT", command=lambda: self.testEntryEnd(original))
+        menu(BUTTON_MAP, BUTTON_MAP_REVIEWSYS)
 
     def testEntryEnd(self, original):
         grabContents = lambda self: Text.get(self, "1.0", "end-1c")
-        nameContents = (grabContents(self.sections["name"]["entry"])) # pyright: ignore[reportOptionalMemberAccess]
-        bodyContents = (grabContents(self.sections["body"]["entry"])) # pyright: ignore[reportOptionalMemberAccess]
-        answerContents = (grabContents(self.sections["answer"]["entry"])) # pyright: ignore[reportOptionalMemberAccess]
+        nameContents = (grabContents(self.sections["name"]["entry"])) 
+        bodyContents = (grabContents(self.sections["body"]["entry"])) 
+        answerContents = (grabContents(self.sections["answer"]["entry"])) 
+        print(f"grabContents: {grabContents}\nnameContents:{nameContents}\nbodyContents:{bodyContents}\nanswerContents: {answerContents}")
 
         if nameContents != "" and bodyContents != "" and answerContents != "":
             #tried a for loop to destroy, just returned strings that I can't do anything with.
             #sue me. I can just obliterate the frame, anyway, now that I think about it.
-            self.frame.destroy()
+            self.frame.destroy() # type: ignore
             
             tkinter.Button.configure(original, state='disabled', text="ACCEPTED")
-            saveSys.saveCard(nameContents, bodyContents, answerContents)
+            import saveSysLib
+            saveSysLib.saveCard(nameContents, bodyContents, answerContents)
             #showinfo("NEW CARD", )
-            tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original))
-
- 
+            tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original, self.root))
