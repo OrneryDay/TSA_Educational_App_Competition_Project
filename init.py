@@ -7,16 +7,14 @@ import typing
 Made by Trent Struve
 For the 2026-27 TSA software development competition
 Wish me luck!
-V0.5.1
+V0.7
 Inspired by Anki
 Generative AI was used solely in an advisal capacity
-
-work on your card loading system
 """
 
 VERSION_INFO = {
-    "VERSION":"0.5.1",
-    "VERSION_STAGE":"pre-alpha"
+    "VERSION":"0.7",
+    "VERSION_STAGE":"alpha"
 }
 
 
@@ -46,7 +44,8 @@ def listChildren(root):
 
 from mainMenu import testEntry
 BUTTON_MAP ={
-            1: ["Create New Card", lambda: testEntry(mainMenuButtons["Create New Card"], root, BUTTON_MAP, BUTTON_MAP_REVIEWSYS)],
+            1: ["Create New Card", lambda: testEntry(mainMenuButtons["Create New Card"],
+                root, mainMenuButtons, reviewMenuButtons)],
             2: ["Card Mangement", lambda: reviewSystem.reviewCards(mainMenuButtons, reviewMenuButtons)],  #reviewSys.reviewCards(root)
             3: ["listChildren", lambda: print(listChildren(root))],
             4: ["Delete All Cards", lambda: saveSysLib.clearCards()],
@@ -68,7 +67,6 @@ def createMenus(buttonMap: dict):
     for x in root.winfo_children():
         x.grid_forget()
     
-    ##deleteAllBut(root, parent)
     #these arrays must all be the same length.
     for index in range(len(buttonMap)):#for [every option]
         index += 1
@@ -78,7 +76,7 @@ def createMenus(buttonMap: dict):
                     padding=25,
                     command=lambda entry=index: buttonMap[entry][1]() #1 for the command and arguments
         )
-        returnDict[str(buttonMap[index][0])] = button #return dictionary's new entry = newly created button
+        returnDict[buttonMap[index][0]] = button #return dictionary's new entry = newly created button
         button.grid(column=0, row=index, sticky='ew')
     for widget in mainFrame.winfo_children():
         widget.grid(padx=2, pady=5)

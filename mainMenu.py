@@ -2,7 +2,7 @@ from tkinter import Text, ttk
 import tkinter
 
 
-def menu(mainMenuButtons, reviewMenuButtons):
+def menu(mainMenuButtons: dict, reviewMenuButtons: dict):
     mainMenuButtons['frame'].grid()
     reviewMenuButtons['frame'].grid_forget()
     
@@ -17,8 +17,10 @@ class testEntry:
     body = {}
     answer = {}
     sections = {}
+    BUTTON_MAP = None
+    BUTTON_MAP_REVIEWSYS = None
 
-    def __init__(self, original, root, BUTTON_MAP, BUTTON_MAP_REVIEWSYS):
+    def __init__(self, original, root, mainMenuButtons, reviewMenuButtons):
         """
         original:
             Accept button (main menu, first button)
@@ -49,7 +51,7 @@ class testEntry:
             "answer": self.answer,
         }
         
-        self.frame.grid(column=1, columnspan=2, row=0, rowspan=3, padx=5)
+        self.frame.grid(column=1, columnspan=2, row=0, rowspan=5, padx=5)
         
         self.sections["name"]["label"].grid(column = 0, row = 0)
         self.sections["name"]["entry"].grid(column = 0, row = 1)
@@ -60,15 +62,17 @@ class testEntry:
         self.sections["answer"]["label"].grid(column = 0, row = 4)
         self.sections["answer"]["entry"].grid(column = 0, row = 5)
         
+        
         ttk.Button.configure(original, text="ACCEPT", command=lambda: self.testEntryEnd(original))
-        menu(BUTTON_MAP, BUTTON_MAP_REVIEWSYS)
+        self.mainMenuButtons = mainMenuButtons
+        self.reviewMenuButtons = reviewMenuButtons
+        menu(mainMenuButtons, reviewMenuButtons)
 
     def testEntryEnd(self, original):
         grabContents = lambda self: Text.get(self, "1.0", "end-1c")
         nameContents = (grabContents(self.sections["name"]["entry"])) 
         bodyContents = (grabContents(self.sections["body"]["entry"])) 
         answerContents = (grabContents(self.sections["answer"]["entry"])) 
-        print(f"grabContents: {grabContents}\nnameContents:{nameContents}\nbodyContents:{bodyContents}\nanswerContents: {answerContents}")
 
         if nameContents != "" and bodyContents != "" and answerContents != "":
             #tried a for loop to destroy, just returned strings that I can't do anything with.
@@ -79,4 +83,4 @@ class testEntry:
             import saveSysLib
             saveSysLib.saveCard(nameContents, bodyContents, answerContents)
             #showinfo("NEW CARD", )
-            tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original, self.root))
+            tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original, self.root, self.mainMenuButtons, self.reviewMenuButtons))
