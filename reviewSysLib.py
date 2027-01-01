@@ -69,17 +69,25 @@ class reviewSys:
         self.cardContent.grid(row=1, pady=15, padx=20)
     
     def swapCards(self, dir: Literal['forwards', 'backwards']):
-        from saveSysLib import loadCard
+        from saveSysLib import loadCard, cardCount
         if dir == 'forwards':
             self.currentCardID += 1
+            if self.currentCardID > cardCount() - 1:
+                self.currentCardID = 0
         else:
+            if self.currentCardID < 0:
+                self.currentCardID = cardCount()
             self.currentCardID -= 1
         
         try:
-            self.cardName.configure(text=loadCard(self.currentCardID)['name'])
-            self.cardContent.configure(text=loadCard(self.currentCardID)['contents'])
+            text=loadCard(self.currentCardID)
+            self.cardName.configure(text=text['name'])
+            self.cardContent.configure(text=text['contents'])
         except KeyError:
             print("[ERROR]: failed to load swap card, resorting to default")
+        except TypeError:
+            print("[ERROR]: failed to load swap card, requested card unavailable")
+        self.currentlyShowing = "contents"
         
     def currentCard(self):
         return self.currentCardID

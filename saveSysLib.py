@@ -19,7 +19,11 @@ def loadCard(id: int):
         return cards["cards"][id]
     except IndexError:
         print("[ERROR]: attempting to load non-existent card")
-        return None
+        return {
+            "name": "ERROR",
+            "contents": "requested content not found",
+            "answer": "err"
+        }
 def deleteCard(cardID: int):
     try:
         cards["cards"].pop(cardID)
@@ -32,3 +36,5 @@ def clearCards():
     for cardNum in range(len(cards["cards"])):
         deleteCard(0)
 
+def cardCount():
+    return len(cards["cards"])
