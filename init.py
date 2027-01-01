@@ -7,14 +7,14 @@ import typing
 Made by Trent Struve
 For the 2026-27 TSA software development competition
 Wish me luck!
-V0.7
+V1.0
 Inspired by Anki
 Generative AI was used solely in an advisal capacity
 """
 
 VERSION_INFO = {
-    "VERSION":"0.7",
-    "VERSION_STAGE":"alpha"
+    "VERSION":"1.0",
+    "VERSION_STAGE":"beta"
 }
 
 
@@ -46,16 +46,16 @@ from mainMenu import testEntry
 BUTTON_MAP ={
             1: ["Create New Card", lambda: testEntry(mainMenuButtons["Create New Card"],
                 root, mainMenuButtons, reviewMenuButtons)],
-            2: ["Card Mangement", lambda: reviewSystem.reviewCards(mainMenuButtons, reviewMenuButtons)],  #reviewSys.reviewCards(root)
+            2: ["Card Mangement", lambda: reviewSystem.reviewCards(reviewMenuButtons)],  #reviewSys.reviewCards(root)
             3: ["listChildren", lambda: print(listChildren(root))],
             4: ["Delete All Cards", lambda: saveSysLib.clearCards()],
             5: ["QUIT", lambda: root.quit()]
             }
 BUTTON_MAP_REVIEWSYS ={
             1: ["Reveal Answer", lambda: reviewSystem.swapCardContents()],
-            2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, reviewMenuButtons)], #card management
-            3: ["Previous Card", lambda: NotImplemented],
-            4: ["Next Card", lambda: NotImplemented],
+            2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, root)], #card management
+            3: ["Previous Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'backwards')],
+            4: ["Next Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'forwards')],
             5: BUTTON_MAP[4] #quit
             }
 
@@ -63,7 +63,7 @@ BUTTON_MAP_REVIEWSYS ={
 def createMenus(buttonMap: dict):
     returnDict = dict()
     mainFrame = ttk.Frame(root, border=3, relief='ridge')
-    
+
     for x in root.winfo_children():
         x.grid_forget()
     
@@ -89,7 +89,9 @@ mainMenuButtons = createMenus(BUTTON_MAP)
 reviewMenuButtons = createMenus(BUTTON_MAP_REVIEWSYS)
 #reviewMenuButtons["frame"].grid()
 
-reviewSystem = reviewSysLib.reviewSys(root, reviewMenuButtons)
+reviewSystem = reviewSysLib.reviewSys(root)
 
-mainMenuButtons['frame'].grid()
+mainMenuButtons['frame'].grid(columnspan = 2, rowspan = 5)
+
+
 root.mainloop()

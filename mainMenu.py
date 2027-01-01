@@ -2,9 +2,14 @@ from tkinter import Text, ttk
 import tkinter
 
 
-def menu(mainMenuButtons: dict, reviewMenuButtons: dict):
+def menu(mainMenuButtons: dict, parent):
+    '''
+    parent:
+        the frame or root containing the menu.
+    '''
+    for x in parent.winfo_children():
+        x.grid_forget()
     mainMenuButtons['frame'].grid()
-    reviewMenuButtons['frame'].grid_forget()
     
 
 class testEntry:
@@ -51,6 +56,8 @@ class testEntry:
             "answer": self.answer,
         }
         
+        menu(mainMenuButtons, root)
+        
         self.frame.grid(column=1, columnspan=2, row=0, rowspan=5, padx=5)
         
         self.sections["name"]["label"].grid(column = 0, row = 0)
@@ -62,11 +69,9 @@ class testEntry:
         self.sections["answer"]["label"].grid(column = 0, row = 4)
         self.sections["answer"]["entry"].grid(column = 0, row = 5)
         
-        
         ttk.Button.configure(original, text="ACCEPT", command=lambda: self.testEntryEnd(original))
         self.mainMenuButtons = mainMenuButtons
         self.reviewMenuButtons = reviewMenuButtons
-        menu(mainMenuButtons, reviewMenuButtons)
 
     def testEntryEnd(self, original):
         grabContents = lambda self: Text.get(self, "1.0", "end-1c")
@@ -75,12 +80,10 @@ class testEntry:
         answerContents = (grabContents(self.sections["answer"]["entry"])) 
 
         if nameContents != "" and bodyContents != "" and answerContents != "":
-            #tried a for loop to destroy, just returned strings that I can't do anything with.
-            #sue me. I can just obliterate the frame, anyway, now that I think about it.
-            self.frame.destroy() # type: ignore
-            
             tkinter.Button.configure(original, state='disabled', text="ACCEPTED")
             import saveSysLib
             saveSysLib.saveCard(nameContents, bodyContents, answerContents)
             #showinfo("NEW CARD", )
-            tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original, self.root, self.mainMenuButtons, self.reviewMenuButtons))
+        assert self.frame is not None
+        self.frame.destroy()
+        tkinter.Button.configure(original, state='normal', text="Create New Card", command=lambda: testEntry(original, self.root, self.mainMenuButtons, self.reviewMenuButtons))

@@ -1,52 +1,85 @@
 import tkinter.ttk
 import tkinter
+from typing import Literal
 #import init
 #import mainMenu
 
+
 class reviewSys:
 
-    def __init__(self, root, reviewButtonMap):
-        self.reviewFrame = tkinter.ttk.Frame(root, border=5, relief='ridge')
-        self.reviewFrame.grid_columnconfigure(0, weight=1)
-        self.reviewFrame.grid_rowconfigure(1, weight=1)
-        self.reviewFrame.grid(column=1, row=0, sticky='nsew', rowspan=4, columnspan=10, padx=20)
+    def __init__(self, root):
+        self.reviewFrame = tkinter.ttk.Frame(root, relief='raised', borderwidth=5, width=2)
+        self.reviewFrame.grid(column=1, row=0, sticky='nsew', rowspan=3, columnspan=1, padx=20)
+        
+        #makes space horizontally
+        self.spacer = tkinter.Label(self.reviewFrame, padx=150)
+        self.spacer.grid()
+        
+        from saveSysLib import loadCard
+        result = loadCard(0)
+        if result != None:
+            text = result["name"]
+        else:
+            print("[ERROR]: failed to load card, resorting to default")
+            text="CARD"
+        self.cardName = tkinter.ttk.Label(
+        self.reviewFrame,
+        justify='center',
+        anchor='center',
+        text=text,
+        borderwidth=2,
+        relief="solid",
+        padding=5
+        )
+        self.cardName.grid(row=0)
         
         self.currentlyShowing = "contents"
         self.root = root
+        
+        self.currentCardID = 0
         from saveSysLib import loadCard
-        try:
-            self.cardContent = tkinter.ttk.Label(self.reviewFrame, justify='center', anchor='center', text=loadCard(0)["contents"])
-        except KeyError:
+        if loadCard(0) != None:
+            self.cardContent = tkinter.ttk.Label(self.reviewFrame, text=loadCard(0)["contents"], justify='center', anchor='center') # pyright: ignore[reportOptionalSubscript]
+        else:
             self.cardContent = tkinter.ttk.Label(self.reviewFrame, text="[ERROR]: no cards to review")
+        for child in root.winfo_children():
+            child.grid_forget()
 
 
-    def reviewCards(self, mainMenuButtons, reviewMenuButtons):
+    def reviewCards(self, reviewMenuButtons):
         #from init import mainMenuButtons, reviewMenuButtons
+        for child in self.root.winfo_children():
+            child.grid_forget()
         
-        reviewMenuButtons['frame'].grid(sticky='w', row=0, column=0)
-        mainMenuButtons['frame'].grid_forget()
+        reviewMenuButtons['frame'].grid(sticky='w', row=0, column=0, rowspan=3, columnspan=1)
+        #tkinter.Button(self.root, text="lorem ipsum").grid(sticky='w', row=0, column=1, rowspan=3, columnspan=1)
         
-        from saveSysLib import loadCard
-        try:
-            cardName = tkinter.ttk.Label(
-            self.reviewFrame,
-            justify='center',
-            anchor='center',
-            text=loadCard(0)["name"],
-            borderwidth=2,
-            relief="solid",
-            padding=5
-            )
-            cardName.grid(pady=10)
-        except KeyError:
-            return
+        self.cardContent.grid(row=1, pady=15, padx=20)
         
-        self.cardContent.grid(sticky='nsew', row=1)
+        self.reviewFrame.grid(padx=10, row=0, column=3, columnspan=5, rowspan=4, sticky='n')
         
     def swapCardContents(self):
         from saveSysLib import loadCard
         if self.currentlyShowing == "contents":
-            self.cardContent.configure(justify='center', anchor='center', text=loadCard(0)["answer"])
+            self.cardContent.configure(text=loadCard(self.currentCardID)["answer"])
+            self.currentlyShowing = "answer"
         else:
-            cardContent = tkinter.ttk.Label(self.reviewFrame, justify='center', anchor='center', text=loadCard(0)["contents"])
-        self.cardContent.grid(sticky='nsew', row=1)
+            self.cardContent.configure(text=loadCard(self.currentCardID)["contents"])
+            self.currentlyShowing = "contents"
+        self.cardContent.grid(row=1, pady=15, padx=20)
+    
+    def swapCards(self, dir: Literal['forwards', 'backwards']):
+        from saveSysLib import loadCard
+        if dir == 'forwards':
+            self.currentCardID += 1
+        else:
+            self.currentCardID -= 1
+        
+        try:
+            self.cardName.configure(text=loadCard(self.currentCardID)['name'])
+            self.cardContent.configure(text=loadCard(self.currentCardID)['contents'])
+        except KeyError:
+            print("[ERROR]: failed to load swap card, resorting to default")
+        
+    def currentCard(self):
+        return self.currentCardID

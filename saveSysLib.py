@@ -19,7 +19,7 @@ def loadCard(id: int):
         return cards["cards"][id]
     except IndexError:
         print("[ERROR]: attempting to load non-existent card")
-        return cards
+        return None
 def deleteCard(cardID: int):
     try:
         cards["cards"].pop(cardID)
