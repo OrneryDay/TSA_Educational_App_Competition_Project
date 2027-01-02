@@ -7,13 +7,13 @@ import typing
 Made by Trent Struve
 For the 2026-27 TSA software development competition
 Wish me luck!
-V1.0
+V1.1
 Inspired by Anki
 Generative AI was used solely in an advisal capacity
 """
 
 VERSION_INFO = {
-    "VERSION":"1.0",
+    "VERSION":"1.1",
     "VERSION_STAGE":"beta"
 }
 
@@ -32,7 +32,6 @@ WINDOW_SIZE = {
 root = mainLib.initRoot(VERSION_INFO, WINDOW_SIZE)
 #sideFrame = ttk.Frame(root, border=3, relief='ridge')
 #sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
-
 
 
 def listChildren(root):
@@ -56,7 +55,8 @@ BUTTON_MAP_REVIEWSYS ={
             2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, root)], #card management
             3: ["Previous Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'backwards')],
             4: ["Next Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'forwards')],
-            5: BUTTON_MAP[4] #quit
+            5: ["Delete card", lambda: reviewSystem.deleteCard()],
+            6: BUTTON_MAP[4] #quit
             }
 
 @typing.no_type_check  #A "class decorator", just affects the function below and ignores unbound variable errors

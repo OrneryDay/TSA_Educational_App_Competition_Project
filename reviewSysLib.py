@@ -83,11 +83,15 @@ class reviewSys:
             text=loadCard(self.currentCardID)
             self.cardName.configure(text=text['name'])
             self.cardContent.configure(text=text['contents'])
-        except KeyError:
-            print("[ERROR]: failed to load swap card, resorting to default")
-        except TypeError:
-            print("[ERROR]: failed to load swap card, requested card unavailable")
+        except:
+            print("[ERROR]: failed to swap card")
         self.currentlyShowing = "contents"
         
     def currentCard(self):
         return self.currentCardID
+    
+    def deleteCard(self):
+        from saveSysLib import deleteCard
+        deleteCard(self.currentCardID)
+        print(f"[log]: deleted card ID: {self.currentCardID}") #this isn't accurate, idc
+        self.swapCards('forwards')
