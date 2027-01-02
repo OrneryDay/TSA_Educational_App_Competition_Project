@@ -33,10 +33,15 @@ root = mainLib.initRoot(VERSION_INFO, WINDOW_SIZE)
 #sideFrame = ttk.Frame(root, border=3, relief='ridge')
 #sideFrame.grid(column=0, row=0, sticky='w', rowspan=3)
 
+testButton = tkinter.Button(root, text="I em buton")
+testButton.grid(row=0)
 
-def listChildren(root):
+coreFrame = tkinter.Frame(root, borderwidth=3, relief='flat')
+coreFrame.grid(row=1)
+
+def listChildren(coreFrame):
     returnList = []
-    for x in root.winfo_children():
+    for x in coreFrame.winfo_children():
         returnList.append(x)
         returnList.append(listChildren(x))
     return returnList
@@ -44,15 +49,15 @@ def listChildren(root):
 from mainMenu import testEntry
 BUTTON_MAP ={
             1: ["Create New Card", lambda: testEntry(mainMenuButtons["Create New Card"],
-                root, mainMenuButtons, reviewMenuButtons)],
-            2: ["Card Mangement", lambda: reviewSystem.reviewCards(reviewMenuButtons)],  #reviewSys.reviewCards(root)
-            3: ["listChildren", lambda: print(listChildren(root))],
+                coreFrame, mainMenuButtons, reviewMenuButtons)],
+            2: ["Card Mangement", lambda: reviewSystem.reviewCards(reviewMenuButtons)],  #reviewSys.reviewCards(coreFrame)
+            3: ["listChildren", lambda: print(listChildren(coreFrame))],
             4: ["Delete All Cards", lambda: saveSysLib.clearCards()],
-            5: ["QUIT", lambda: root.quit()]
+            5: ["QUIT", lambda: coreFrame.quit()]
             }
 BUTTON_MAP_REVIEWSYS ={
             1: ["Reveal Answer", lambda: reviewSystem.swapCardContents()],
-            2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, root)], #card management
+            2: ["Main Menu", lambda: mainMenu.menu(mainMenuButtons, coreFrame)], #card management
             3: ["Previous Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'backwards')],
             4: ["Next Card", lambda: reviewSysLib.reviewSys.swapCards(reviewSystem, 'forwards')],
             5: ["Delete card", lambda: reviewSystem.deleteCard()],
@@ -62,9 +67,9 @@ BUTTON_MAP_REVIEWSYS ={
 @typing.no_type_check  #A "class decorator", just affects the function below and ignores unbound variable errors
 def createMenus(buttonMap: dict):
     returnDict = dict()
-    mainFrame = ttk.Frame(root, border=3, relief='ridge')
+    mainFrame = ttk.Frame(coreFrame, border=3, relief='ridge')
 
-    for x in root.winfo_children():
+    for x in coreFrame.winfo_children():
         x.grid_forget()
     
     #these arrays must all be the same length.
@@ -89,7 +94,7 @@ mainMenuButtons = createMenus(BUTTON_MAP)
 reviewMenuButtons = createMenus(BUTTON_MAP_REVIEWSYS)
 #reviewMenuButtons["frame"].grid()
 
-reviewSystem = reviewSysLib.reviewSys(root)
+reviewSystem = reviewSysLib.reviewSys(coreFrame)
 
 mainMenuButtons['frame'].grid(columnspan = 2, rowspan = 5)
 

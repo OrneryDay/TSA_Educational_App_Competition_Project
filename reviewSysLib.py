@@ -7,8 +7,8 @@ from typing import Literal
 
 class reviewSys:
 
-    def __init__(self, root):
-        self.reviewFrame = tkinter.ttk.Frame(root, relief='raised', borderwidth=5, width=2)
+    def __init__(self, coreFrame):
+        self.reviewFrame = tkinter.ttk.Frame(coreFrame, relief='raised', borderwidth=5, width=2)
         self.reviewFrame.grid(column=1, row=0, sticky='nsew', rowspan=3, columnspan=1, padx=20)
         
         #makes space horizontally
@@ -34,7 +34,7 @@ class reviewSys:
         self.cardName.grid(row=0)
         
         self.currentlyShowing = "contents"
-        self.root = root
+        self.coreFrame = coreFrame
         
         self.currentCardID = 0
         from saveSysLib import loadCard
@@ -42,17 +42,17 @@ class reviewSys:
             self.cardContent = tkinter.ttk.Label(self.reviewFrame, text=loadCard(0)["contents"], justify='center', anchor='center') # pyright: ignore[reportOptionalSubscript]
         else:
             self.cardContent = tkinter.ttk.Label(self.reviewFrame, text="[ERROR]: no cards to review")
-        for child in root.winfo_children():
+        for child in coreFrame.winfo_children():
             child.grid_forget()
 
 
     def reviewCards(self, reviewMenuButtons):
         #from init import mainMenuButtons, reviewMenuButtons
-        for child in self.root.winfo_children():
+        for child in self.coreFrame.winfo_children():
             child.grid_forget()
         
         reviewMenuButtons['frame'].grid(sticky='w', row=0, column=0, rowspan=3, columnspan=1)
-        #tkinter.Button(self.root, text="lorem ipsum").grid(sticky='w', row=0, column=1, rowspan=3, columnspan=1)
+        #tkinter.Button(self.coreFrame, text="lorem ipsum").grid(sticky='w', row=0, column=1, rowspan=3, columnspan=1)
         
         self.cardContent.grid(row=1, pady=15, padx=20)
         

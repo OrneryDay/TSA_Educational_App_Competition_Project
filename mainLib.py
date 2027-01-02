@@ -14,13 +14,4 @@ def initRoot(VERSION_INFO: dict, WINDOW_SIZE: dict):
     root.rowconfigure(16-1, pad=5, uniform=mainGroup, weight=2, minsize=20)
     
     return root
-
-def deleteAllBut(parent, targets: list):
-    """obsolete, dysfunctional"""
-    for child in parent.winfo_children():
-        if child in targets:
-            continue
-        else:
-            deleteAllBut(child, targets)
-            child.destroy()
             
